@@ -4,6 +4,8 @@ import {
   Camera,
   Coffee,
   Disc3,
+  Maximize2,
+  Minimize2,
   Flame,
   Heart,
   Image as ImageIcon,
@@ -31,6 +33,12 @@ import { QUIZ_QUESTIONS, WORLD_LANDMARKS } from '../world/layout';
 import { mpClient } from '../net/multiplayer';
 import { audio } from '../utils/audio';
 import { deleteRoomSong, loadRoomSong, saveRoomSong } from '../utils/roomSongStore';
+import {
+  enterMobileGameMode,
+  exitMobileGameMode,
+  isFullscreenActive,
+  isTouchMobileDevice,
+} from '../utils/mobileGameMode';
 
 export function Hud() {
   const mode = useWorldStore((s) => s.mode);
@@ -66,6 +74,9 @@ export function Hud() {
   const avatar = useWorldStore((s) => s.avatar);
   const setProfile = useWorldStore((s) => s.setProfile);
   const relationshipMode = useWorldStore((s) => s.relationshipMode);
+  const setRelationshipMode = useWorldStore((s) => s.setRelationshipMode);
+  const bestieGender = useWorldStore((s) => s.bestieGender);
+  const setBestieGender = useWorldStore((s) => s.setBestieGender);
   const roomSongUrl = useWorldStore((s) => s.roomSongUrl);
   const roomSongName = useWorldStore((s) => s.roomSongName);
   const setRoomSong = useWorldStore((s) => s.setRoomSong);
@@ -74,6 +85,18 @@ export function Hud() {
   const [nameInput, setNameInput] = useState(playerName === 'Alex' ? '' : playerName);
   const [entryTab, setEntryTab] = useState<'join' | 'create'>('create');
   const [createdCode, setCreatedCode] = useState(() => `NY27-${Math.random().toString(36).slice(2, 6).toUpperCase()}`);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const syncFs = () => setIsFullscreen(isFullscreenActive());
+    syncFs();
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFs);
+      document.removeEventListener('webkitfullscreenchange', syncFs);
+    };
+  }, []);
   useEffect(() => {
     setJoinCode(roomId);
     if (roomId && roomId !== 'midnight-1') setEntryTab('join');
@@ -307,11 +330,18 @@ export function Hud() {
   if (mode === 'title') {
     const hasPartner = remoteCount > 0;
     const modeTag = hasPartner
-      ? relationshipMode === 'crush' ? `a sweet night with ${partnerName}`
-        : relationshipMode === 'bestie' ? `bestie night with ${partnerName}`
-        : relationshipMode === 'bros' ? `bhai-chara night with ${partnerName}`
-        : `made for ${partnerName}`
+      ? relationshipMode === 'girlfriend' ? `made for ${partnerName}`
+        : relationshipMode === 'boyfriend' ? `made for ${partnerName}`
+        : `bestie night with ${partnerName}`
       : 'create or join a room to celebrate together';
+
+    const showBestieGenderStep = relationshipMode === 'bestie' && !bestieGender;
+    const allowedGender: 'female' | 'male' | null =
+      relationshipMode === 'girlfriend'
+        ? 'female'
+        : relationshipMode === 'boyfriend'
+        ? 'male'
+        : bestieGender;
 
     return (
       <div className="title-overlay">
@@ -326,14 +356,14 @@ export function Hud() {
         <h1 className="title-main">Our New Year Island</h1>
         <p className="title-sub">The last night of 2026 — {modeTag}</p>
 
-        {/* Create Room / Join Room + Name + Male/Female Character Picker */}
+        {/* Create Room / Join Room + Name + Girlfriend / Boyfriend / Bestie Gender-Filtered Character Picker */}
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
             gap: 10,
-            width: 'min(370px, 88vw)',
-            margin: '16px auto 0',
+            width: 'min(390px, 90vw)',
+            margin: '14px auto 0',
             padding: '12px 14px',
             borderRadius: 16,
             background: 'var(--glass-bg)',
@@ -392,41 +422,114 @@ export function Hud() {
             />
           )}
 
-          <div className="seg-row" style={{ gap: 6 }}>
+          {/* 3 Direct Category Cards: GIRLFRIEND / BOYFRIEND / BESTIE */}
+          <div className="category-grid">
             <button
-              className={`seg-btn ${avatar === 'alex' ? 'active' : ''}`}
-              onClick={() => setProfile({ avatar: 'alex' })}
+              className={`category-card ${relationshipMode === 'girlfriend' ? 'active' : ''}`}
+              onClick={() => setRelationshipMode('girlfriend')}
             >
-              Male
+              <span>Girlfriend</span>
+              <span className="category-sub">Female only</span>
             </button>
             <button
-              className={`seg-btn ${avatar === 'maya' ? 'active' : ''}`}
-              onClick={() => setProfile({ avatar: 'maya' })}
+              className={`category-card ${relationshipMode === 'boyfriend' ? 'active' : ''}`}
+              onClick={() => setRelationshipMode('boyfriend')}
             >
-              Female 1
+              <span>Boyfriend</span>
+              <span className="category-sub">Male only</span>
             </button>
             <button
-              className={`seg-btn ${avatar === 'girl_custom' ? 'active' : ''}`}
-              onClick={() => setProfile({ avatar: 'girl_custom' })}
+              className={`category-card ${relationshipMode === 'bestie' ? 'active' : ''}`}
+              onClick={() => {
+                setBestieGender(null);
+                setRelationshipMode('bestie');
+              }}
             >
-              Female 2
+              <span>Bestie</span>
+              <span className="category-sub">Choose gender</span>
             </button>
           </div>
+
+          {/* Bestie separate gender step OR strictly filtered character options */}
+          {showBestieGenderStep ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ fontSize: 11, color: 'var(--text-soft)', textAlign: 'center' }}>
+                Select Bestie character gender
+              </div>
+              <div className="seg-row" style={{ gap: 8 }}>
+                <button className="seg-btn" onClick={() => setBestieGender('female')}>
+                  Female
+                </button>
+                <button className="seg-btn" onClick={() => setBestieGender('male')}>
+                  Male
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {relationshipMode === 'bestie' && (
+                <button
+                  className="room-code-link"
+                  style={{ margin: 0, fontSize: 11, alignSelf: 'flex-start' }}
+                  onClick={() => setBestieGender(null)}
+                >
+                  ← Change Bestie gender ({bestieGender})
+                </button>
+              )}
+              <div className="seg-row" style={{ gap: 6 }}>
+                {allowedGender === 'female' ? (
+                  <>
+                    <button
+                      className={`seg-btn ${avatar === 'maya' ? 'active' : ''}`}
+                      onClick={() => setProfile({ avatar: 'maya' })}
+                    >
+                      Maya (Female 1)
+                    </button>
+                    <button
+                      className={`seg-btn ${avatar === 'girl_custom' ? 'active' : ''}`}
+                      onClick={() => setProfile({ avatar: 'girl_custom' })}
+                    >
+                      Custom (Female 2)
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    className={`seg-btn ${avatar === 'alex' ? 'active' : ''}`}
+                    style={{ width: '100%' }}
+                    onClick={() => setProfile({ avatar: 'alex' })}
+                  >
+                    Alex (Male)
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="title-actions" style={{ marginTop: 14 }}>
           <button
             className="btn-gold btn-play-hero"
+            disabled={showBestieGenderStep}
+            style={showBestieGenderStep ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
             onClick={() => {
               const targetRoom =
                 entryTab === 'create' ? createdCode : joinCode.trim() || 'midnight-1';
-              const finalName = nameInput.trim() || (avatar === 'maya' ? 'Player 2' : 'Player 1');
-              setProfile({ playerName: finalName, roomId: targetRoom, avatar });
+              const finalAvatar =
+                allowedGender === 'male'
+                  ? 'alex'
+                  : avatar === 'alex'
+                  ? 'maya'
+                  : avatar;
+              const finalName = nameInput.trim() || (finalAvatar === 'alex' ? 'Player 1' : 'Player 2');
+              setProfile({ playerName: finalName, roomId: targetRoom, avatar: finalAvatar });
               mpClient.connect(targetRoom);
-              mpClient.sendProfile(finalName, avatar);
+              mpClient.sendProfile(finalName, finalAvatar);
               audio.unlock();
               audio.setMuted(muted);
               audio.playChime(660);
+              if (isTouchMobileDevice()) {
+                void enterMobileGameMode(document.querySelector<HTMLElement>('.app-shell'));
+              }
               startIntro();
             }}
           >
@@ -595,6 +698,16 @@ export function Hud() {
           </button>
           <button className="circle-glass" title="Settings & Avatars" onClick={() => setSettingsOpen(true)}>
             <SlidersHorizontal size={18} />
+          </button>
+          <button
+            className="circle-glass"
+            title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen Game Mode'}
+            onClick={() => {
+              if (isFullscreen) void exitMobileGameMode();
+              else void enterMobileGameMode(document.querySelector<HTMLElement>('.app-shell'));
+            }}
+          >
+            {isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
           </button>
         </div>
 

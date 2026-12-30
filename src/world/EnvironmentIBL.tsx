@@ -37,7 +37,7 @@ export function EnvironmentIBL() {
         envRT = pmrem.fromEquirectangular(hdr);
         scene.environment = envRT.texture;
         if ('environmentIntensity' in scene) {
-          (scene as THREE.Scene & { environmentIntensity: number }).environmentIntensity = 0.36;
+          (scene as THREE.Scene & { environmentIntensity: number }).environmentIntensity = 0.42;
         }
         hdr.dispose();
         pmrem.dispose();

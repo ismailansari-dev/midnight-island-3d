@@ -46,6 +46,7 @@ export function SceneRoot() {
   const keysRef = useRef<Set<string>>(new Set());
   // Spawn cleanly on flush cobblestone avenue before the Balloon Arch!
   const posRef = useRef(new THREE.Vector3(-0.48, 0.34, 53.5));
+  const moveVelRef = useRef(new THREE.Vector2(0, 0));
   const velYRef = useRef(0);
   const rotYRef = useRef(Math.PI);
   const animRef = useRef<AnimState>('idle');
@@ -188,24 +189,39 @@ export function SceneRoot() {
 
       const mag = Math.hypot(moveX, moveZ);
       const isRunning = k.has('shift');
+      let targetVx = 0;
+      let targetVz = 0;
       if (mag > 0.08) {
         moveX /= Math.max(1, mag);
         moveZ /= Math.max(1, mag);
-        // Move relative to camera yaw
+        // Move relative to camera yaw with smooth inertia acceleration!
         const yaw = store.cameraYawOffset;
         const wx = moveX * Math.cos(yaw) + moveZ * Math.sin(yaw);
         const wz = -moveX * Math.sin(yaw) + moveZ * Math.cos(yaw);
-        const speed = isRunning ? 7.4 : 4.85;
-        let nx = posRef.current.x + wx * speed * dt;
-        let nz = posRef.current.z + wz * speed * dt;
+        const maxSpeed = isRunning ? 7.4 : 4.85;
+        targetVx = wx * maxSpeed;
+        targetVz = wz * maxSpeed;
+      }
 
-        // Keep on island / pier
+      // Smooth exponential acceleration & natural deceleration (eliminates robotic snapping!)
+      const accelRate = mag > 0.08 ? 13.5 : 15.5;
+      const blend = 1 - Math.exp(-accelRate * dt);
+      moveVelRef.current.x = THREE.MathUtils.lerp(moveVelRef.current.x, targetVx, blend);
+      moveVelRef.current.y = THREE.MathUtils.lerp(moveVelRef.current.y, targetVz, blend);
+
+      const speedNow = Math.hypot(moveVelRef.current.x, moveVelRef.current.y);
+      if (speedNow > 0.06) {
+        let nx = posRef.current.x + moveVelRef.current.x * dt;
+        let nz = posRef.current.z + moveVelRef.current.y * dt;
+
+        // Keep on walkable island / piers / inside bridge railings
         if (!isOnWalkableIsland(nx, nz)) {
           if (isOnWalkableIsland(nx, posRef.current.z)) nz = posRef.current.z;
           else if (isOnWalkableIsland(posRef.current.x, nz)) nx = posRef.current.x;
           else {
             nx = posRef.current.x;
             nz = posRef.current.z;
+            moveVelRef.current.set(0, 0);
           }
         }
         // Slide smoothly around solid obstacle & palm trunk circles
@@ -222,14 +238,17 @@ export function SceneRoot() {
 
         posRef.current.x = nx;
         posRef.current.z = nz;
-        const targetRot = Math.atan2(wx, wz);
+        const targetRot = Math.atan2(moveVelRef.current.x, moveVelRef.current.y);
         let diff = targetRot - rotYRef.current;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        rotYRef.current += diff * Math.min(1, dt * 11);
-        animRef.current = isRunning ? 'run' : 'walk';
-      } else if (animRef.current === 'walk' || animRef.current === 'run') {
-        animRef.current = 'idle';
+        rotYRef.current += diff * (1 - Math.exp(-12 * dt));
+        animRef.current = speedNow > 5.4 ? 'run' : 'walk';
+      } else {
+        moveVelRef.current.set(0, 0);
+        if (animRef.current === 'walk' || animRef.current === 'run') {
+          animRef.current = 'idle';
+        }
       }
 
       // Jump & gravity
@@ -683,8 +702,9 @@ export function SceneRoot() {
       }
     }
 
-    camPosRef.current.lerp(desiredPos, Math.min(1, dt * 4.5));
-    camTargetRef.current.lerp(desiredTarget, Math.min(1, dt * 6.0));
+    // Frame-rate independent smooth exponential camera damping
+    camPosRef.current.lerp(desiredPos, 1 - Math.exp(-5.2 * dt));
+    camTargetRef.current.lerp(desiredTarget, 1 - Math.exp(-7.0 * dt));
     camera.position.copy(camPosRef.current);
     camera.lookAt(camTargetRef.current);
   });
@@ -723,15 +743,15 @@ export function SceneRoot() {
 
   return (
     <>
-      // Harmonized anime summer-night moonlight rig locked to exact panorama moon direction
-      <fog attach="fog" args={['#1A2660', 145, 480]} />
+      {/* Harmonized nocturnal moonlight rig locked to exact panorama moon direction */}
+      <fog attach="fog" args={['#141F52', 140, 490]} />
 
-      <hemisphereLight args={['#A8C6FF', '#2E744B', 1.32]} />
-      <ambientLight intensity={0.34} color="#C8DCFF" />
+      <hemisphereLight args={['#9ABEFF', '#2A6B47', 1.18]} />
+      <ambientLight intensity={0.32} color="#C4DAFF" />
       <directionalLight
         position={[MOON_WORLD_DIR.x * 120, MOON_WORLD_DIR.y * 120 + 42, MOON_WORLD_DIR.z * 120]}
-        intensity={1.72}
-        color="#EEF4FF"
+        intensity={1.82}
+        color="#E8F1FF"
         castShadow={quality !== 'low'}
         shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
         shadow-camera-left={-88}
@@ -740,9 +760,10 @@ export function SceneRoot() {
         shadow-camera-bottom={-88}
         shadow-camera-near={6}
         shadow-camera-far={260}
-        shadow-bias={-0.0005}
+        shadow-bias={-0.00035}
+        shadow-normalBias={0.04}
       />
-      <directionalLight position={[-28, 18, 28]} intensity={0.48} color="#9BB6FF" />
+      <directionalLight position={[-28, 18, 28]} intensity={0.36} color="#FFE0B8" />
 
       <EnvironmentIBL />
       <NightSky />
@@ -787,10 +808,16 @@ export function SceneRoot() {
 
 function RemoteAvatarMesh({ player }: { player: RemotePlayer }) {
   const ref = useRef<THREE.Group>(null);
+  const targetVec = useRef(new THREE.Vector3());
   useFrame((_, dt) => {
     if (!ref.current) return;
-    ref.current.position.lerp(new THREE.Vector3(player.x, player.y, player.z), Math.min(1, dt * 10));
-    ref.current.rotation.y = THREE.MathUtils.lerp(ref.current.rotation.y, player.rotY, Math.min(1, dt * 10));
+    targetVec.current.set(player.x, player.y, player.z);
+    const k = 1 - Math.exp(-10 * Math.min(0.05, dt));
+    ref.current.position.lerp(targetVec.current, k);
+    let diff = player.rotY - ref.current.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    ref.current.rotation.y += diff * k;
   });
   const showBubble = player.bubble && player.bubbleAt && Date.now() - player.bubbleAt < 5000 ? player.bubble : '';
   return (

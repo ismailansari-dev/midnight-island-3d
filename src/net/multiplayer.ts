@@ -95,9 +95,11 @@ class MultiplayerClient {
         }
         case 'profile': {
           if (typeof msg.id === 'string' && msg.id !== s.playerId) {
+            const safeAvatar: AvatarId =
+              msg.avatar === 'girl_custom' || msg.avatar === 'maya' ? msg.avatar : 'alex';
             s.patchRemotePlayer(msg.id, {
               name: String(msg.name || 'Guest'),
-              avatar: msg.avatar === 'maya' ? 'maya' : 'alex',
+              avatar: safeAvatar,
             });
           }
           break;

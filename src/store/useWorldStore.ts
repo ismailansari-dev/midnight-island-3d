@@ -2,6 +2,7 @@ import type {
   ActiveMode,
   AnimState,
   AvatarId,
+  BestieGender,
   ChatMessage,
   FireworkBurst,
   HeartParticle,
@@ -33,9 +34,11 @@ export interface WorldStore {
   showCompanion: boolean;
   setShowCompanion: (v: boolean) => void;
 
-  // Relationship / Invite Theme Mode (drives entire UI theme & copy + shareable ?mode= link!)
+  // Relationship / Invite Theme Mode (drives entire UI theme, gender-filtered characters & ?mode= link!)
   relationshipMode: RelationshipMode;
   setRelationshipMode: (m: RelationshipMode) => void;
+  bestieGender: BestieGender | null;
+  setBestieGender: (g: BestieGender | null) => void;
 
   // Custom room dance song (persisted per roomId in IndexedDB!)
   roomSongUrl: string | null;
@@ -217,13 +220,31 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
   showCompanion: false,
   setShowCompanion: (showCompanion) => set({ showCompanion }),
 
-  relationshipMode: 'couple',
+  relationshipMode: 'girlfriend',
   setRelationshipMode: (relationshipMode) => {
     try {
       document.documentElement.dataset.theme = relationshipMode;
     } catch { /* ignore */ }
-    set({ relationshipMode });
+    set((s) => {
+      // Strictly enforce allowed character gender per category!
+      if (relationshipMode === 'girlfriend') {
+        const nextAvatar = s.avatar === 'alex' ? 'maya' : s.avatar;
+        return { relationshipMode, avatar: nextAvatar, bestieGender: null };
+      }
+      if (relationshipMode === 'boyfriend') {
+        return { relationshipMode, avatar: 'alex', bestieGender: null };
+      }
+      // Bestie: keep current bestieGender if already chosen; otherwise prompt Female/Male step
+      return { relationshipMode };
+    });
   },
+  bestieGender: null,
+  setBestieGender: (bestieGender) =>
+    set((s) => {
+      if (bestieGender === 'male') return { bestieGender, avatar: 'alex' };
+      if (bestieGender === 'female') return { bestieGender, avatar: s.avatar === 'alex' ? 'maya' : s.avatar };
+      return { bestieGender };
+    }),
 
   roomSongUrl: null,
   roomSongName: null,

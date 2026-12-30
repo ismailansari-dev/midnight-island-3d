@@ -32,9 +32,9 @@ export function PostProcessing() {
 
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(Math.max(1, size.width), Math.max(1, size.height)),
-      quality === 'low' ? 0.14 : 0.24, // delicate selective anime moonlight & lantern bloom
-      0.46, // crisp soft halo radius
-      1.04, // ONLY true emissives > 1.0 bloom (never washes out meadow or sky!)
+      quality === 'low' ? 0.12 : 0.21, // refined restrained selective bloom (zero washed-out haze!)
+      0.42, // crisp soft halo radius
+      1.08, // ONLY true emissives > 1.08 bloom (stars, lamps, neon, fireworks)
     );
     comp.addPass(bloom);
 

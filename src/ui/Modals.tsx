@@ -190,31 +190,13 @@ function ChatModal({ onClose }: { onClose: () => void }) {
   const relationshipMode = useWorldStore((s) => s.relationshipMode);
 
   const activePhrases =
-    relationshipMode === 'crush'
-      ? [
-          { id: 'hi', text: 'Hey you!', emoji: '👋', anim: 'wave' as const },
-          { id: 'great', text: 'You look amazing', emoji: '✨', anim: 'wave' as const },
-          { id: 'glad', text: "Glad you're here", emoji: '😊', anim: 'hug' as const },
-          { id: 'pic', text: 'Take a photo?', emoji: '📸', anim: 'wave' as const },
-          { id: 'come', text: 'Come with me', emoji: '👣', anim: 'wave' as const },
-          { id: 'dance', text: "Let's dance!", emoji: '🎶', anim: 'dance' as const },
-        ]
-      : relationshipMode === 'bestie'
+    relationshipMode === 'bestie'
       ? [
           { id: 'bestie', text: 'Bestie!', emoji: '🙌', anim: 'wave' as const },
           { id: 'pic', text: 'Click a pic!', emoji: '📸', anim: 'wave' as const },
           { id: 'chai', text: 'Chai time?', emoji: '☕', anim: 'wave' as const },
           { id: 'come', text: 'Come with me', emoji: '👣', anim: 'wave' as const },
           { id: 'dance', text: "Let's dance!", emoji: '🎶', anim: 'dance' as const },
-          { id: 'haha', text: 'Hahaha!', emoji: '😄', anim: 'dance' as const },
-        ]
-      : relationshipMode === 'bros'
-      ? [
-          { id: 'bhai', text: 'Bhai!', emoji: '🤜', anim: 'wave' as const },
-          { id: 'go', text: "Let's go!", emoji: '🔥', anim: 'wave' as const },
-          { id: 'chai', text: 'Chai peete hain', emoji: '☕', anim: 'wave' as const },
-          { id: 'party', text: 'Full party!', emoji: '🎉', anim: 'dance' as const },
-          { id: 'come', text: 'Come with me', emoji: '👣', anim: 'wave' as const },
           { id: 'haha', text: 'Hahaha!', emoji: '😄', anim: 'dance' as const },
         ]
       : QUICK_PHRASES;
@@ -332,6 +314,14 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
   const roomId = useWorldStore((s) => s.roomId);
   const roomSongName = useWorldStore((s) => s.roomSongName);
   const setRoomSong = useWorldStore((s) => s.setRoomSong);
+  const relationshipMode = useWorldStore((s) => s.relationshipMode);
+  const bestieGender = useWorldStore((s) => s.bestieGender);
+  const allowedGender: 'female' | 'male' | null =
+    relationshipMode === 'girlfriend'
+      ? 'female'
+      : relationshipMode === 'boyfriend'
+      ? 'male'
+      : bestieGender;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -360,35 +350,41 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
           onChange={(e) => setProfile({ partnerName: e.target.value })}
         />
 
-        <label className="field-label">Your Avatar</label>
+        <label className="field-label">Your Avatar ({relationshipMode === 'bestie' && !bestieGender ? 'Choose gender in Invite first' : relationshipMode})</label>
         <div className="seg-row">
-          <button
-            className={`seg-btn ${avatar === 'alex' ? 'active' : ''}`}
-            onClick={() => {
-              setProfile({ avatar: 'alex' });
-              mpClient.sendProfile(playerName, 'alex');
-            }}
-          >
-            Teal Puffer (Alex)
-          </button>
-          <button
-            className={`seg-btn ${avatar === 'maya' ? 'active' : ''}`}
-            onClick={() => {
-              setProfile({ avatar: 'maya' });
-              mpClient.sendProfile(playerName, 'maya');
-            }}
-          >
-            Female 1 (Maya)
-          </button>
-          <button
-            className={`seg-btn ${avatar === 'girl_custom' ? 'active' : ''}`}
-            onClick={() => {
-              setProfile({ avatar: 'girl_custom' });
-              mpClient.sendProfile(playerName, 'girl_custom');
-            }}
-          >
-            Female 2 (Custom)
-          </button>
+          {allowedGender !== 'female' && (
+            <button
+              className={`seg-btn ${avatar === 'alex' ? 'active' : ''}`}
+              onClick={() => {
+                setProfile({ avatar: 'alex' });
+                mpClient.sendProfile(playerName, 'alex');
+              }}
+            >
+              Male (Alex)
+            </button>
+          )}
+          {allowedGender !== 'male' && (
+            <>
+              <button
+                className={`seg-btn ${avatar === 'maya' ? 'active' : ''}`}
+                onClick={() => {
+                  setProfile({ avatar: 'maya' });
+                  mpClient.sendProfile(playerName, 'maya');
+                }}
+              >
+                Female 1 (Maya)
+              </button>
+              <button
+                className={`seg-btn ${avatar === 'girl_custom' ? 'active' : ''}`}
+                onClick={() => {
+                  setProfile({ avatar: 'girl_custom' });
+                  mpClient.sendProfile(playerName, 'girl_custom');
+                }}
+              >
+                Female 2 (Custom)
+              </button>
+            </>
+          )}
         </div>
 
         <label className="field-label">Graphics Quality</label>
@@ -499,42 +495,72 @@ function InviteModal({ onClose }: { onClose: () => void }) {
   const remotePlayersMap = useWorldStore((s) => s.remotePlayers);
   const relationshipMode = useWorldStore((s) => s.relationshipMode);
   const setRelationshipMode = useWorldStore((s) => s.setRelationshipMode);
+  const bestieGender = useWorldStore((s) => s.bestieGender);
+  const setBestieGender = useWorldStore((s) => s.setBestieGender);
   const remotePlayers = Object.values(remotePlayersMap);
   const [draftRoom, setDraftRoom] = useState(roomId);
   const [copied, setCopied] = useState(false);
 
   const MODE_OPTIONS = [
-    { id: 'couple' as const, label: 'Couple', desc: 'Romantic rose-gold theme — hugs, kisses & love notes.' },
-    { id: 'crush' as const, label: 'Crush', desc: 'Sweet pink-gold blush theme for someone special.' },
-    { id: 'bestie' as const, label: 'Bestie', desc: 'Fun violet-pearl friendship theme (no romance).' },
-    { id: 'bros' as const, label: 'Bro / Bhai', desc: 'Cool cyan-blue brotherhood theme for boys.' },
+    { id: 'girlfriend' as const, label: 'Girlfriend', sub: 'Female only', desc: 'Rose-gold night theme — female characters only.' },
+    { id: 'boyfriend' as const, label: 'Boyfriend', sub: 'Male only', desc: 'Sapphire-blue night theme — male characters only.' },
+    { id: 'bestie' as const, label: 'Bestie', sub: 'Choose gender', desc: 'Violet-pearl friendship theme — pick Female or Male.' },
   ];
   const activeMeta = MODE_OPTIONS.find((m) => m.id === relationshipMode) || MODE_OPTIONS[0];
-  const shareUrl = `${window.location.origin}/?room=${encodeURIComponent(roomId)}&mode=${relationshipMode}`;
+  const genderQuery = relationshipMode === 'bestie' && bestieGender ? `&gender=${bestieGender}` : '';
+  const shareUrl = `${window.location.origin}/?room=${encodeURIComponent(roomId)}&mode=${relationshipMode}${genderQuery}`;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="glass-modal" onClick={(e) => e.stopPropagation()}>
         <div className="glass-modal-header">
-          <h3>Invite &amp; Theme Mode</h3>
+          <h3>Invite &amp; Category Mode</h3>
           <button className="circle-glass small" onClick={onClose}><X size={16} /></button>
         </div>
 
-        <label className="field-label">Who are you inviting?</label>
-        <div className="seg-row" style={{ flexWrap: 'wrap', gap: 6 }}>
+        <label className="field-label">Select Category</label>
+        <div className="category-grid">
           {MODE_OPTIONS.map((opt) => (
             <button
               key={opt.id}
-              className={`seg-btn ${relationshipMode === opt.id ? 'active' : ''}`}
-              style={{ flex: '1 1 44%' }}
-              onClick={() => setRelationshipMode(opt.id)}
+              className={`category-card ${relationshipMode === opt.id ? 'active' : ''}`}
+              onClick={() => {
+                if (opt.id === 'bestie') setBestieGender(null);
+                setRelationshipMode(opt.id);
+              }}
             >
-              {opt.label}
+              <span>{opt.label}</span>
+              <span className="category-sub">{opt.sub}</span>
             </button>
           ))}
         </div>
+
+        {relationshipMode === 'bestie' && (
+          <div style={{ marginTop: 8 }}>
+            <label className="field-label">Bestie Character Gender</label>
+            <div className="seg-row" style={{ gap: 8 }}>
+              <button
+                className={`seg-btn ${bestieGender === 'female' ? 'active' : ''}`}
+                onClick={() => setBestieGender('female')}
+              >
+                Female
+              </button>
+              <button
+                className={`seg-btn ${bestieGender === 'male' ? 'active' : ''}`}
+                onClick={() => setBestieGender('male')}
+              >
+                Male
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="status-banner" style={{ marginTop: 8 }}>
-          <span>{activeMeta.desc}</span>
+          <span>
+            {relationshipMode === 'bestie' && !bestieGender
+              ? 'Please pick Female or Male above before sharing a Bestie invite link.'
+              : activeMeta.desc}
+          </span>
         </div>
 
         <div className="status-banner">

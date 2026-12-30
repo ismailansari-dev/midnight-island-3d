@@ -7,6 +7,7 @@ import { Hud } from './ui/Hud';
 import { Modals } from './ui/Modals';
 import { SkyWritePad } from './ui/SkyWritePad';
 import { CinematicOverlay } from './ui/CinematicOverlay';
+import { MobileGameOverlay } from './ui/MobileGameOverlay';
 import { useWorldStore } from './store/useWorldStore';
 import { mpClient } from './net/multiplayer';
 
@@ -19,12 +20,22 @@ export function App() {
     const room = params.get('room') || 'midnight-1';
     mpClient.connect(room);
 
-    // Apply shared personality theme mode from ?mode=couple|crush|bestie|bros
-    const modeParam = params.get('mode');
-    if (modeParam === 'couple' || modeParam === 'crush' || modeParam === 'bestie' || modeParam === 'bros') {
-      useWorldStore.getState().setRelationshipMode(modeParam);
+    // Apply shared social category mode from ?mode=girlfriend|boyfriend|bestie&gender=female|male
+    // Safely handles legacy URL values (couple, crush, bros) without silently mis-assigning gender!
+    const modeParam = (params.get('mode') || '').toLowerCase();
+    const genderParam = (params.get('gender') || '').toLowerCase();
+    const stInit = useWorldStore.getState();
+    if (modeParam === 'girlfriend' || modeParam === 'boyfriend' || modeParam === 'bestie') {
+      stInit.setRelationshipMode(modeParam);
+      if (modeParam === 'bestie' && (genderParam === 'female' || genderParam === 'male')) {
+        stInit.setBestieGender(genderParam);
+      }
+    } else if (modeParam === 'bros') {
+      stInit.setRelationshipMode('boyfriend');
+    } else if (modeParam === 'couple' || modeParam === 'crush') {
+      stInit.setRelationshipMode(genderParam === 'male' ? 'boyfriend' : 'girlfriend');
     } else {
-      useWorldStore.getState().setRelationshipMode('couple');
+      stInit.setRelationshipMode('girlfriend');
     }
 
     // Optional read-only scene jump query param for repeatable visual QA comparisons
@@ -93,7 +104,7 @@ export function App() {
 
       {mode === 'cinematic' ? <CinematicOverlay /> : <Hud />}
       {mode === 'skywrite' && <SkyWritePad />}
-      <div className="rotate-hint">↻ Turn sideways for the best view</div>
+      <MobileGameOverlay />
       <Modals />
     </div>
   );

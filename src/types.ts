@@ -1,6 +1,7 @@
 export type AvatarId = 'alex' | 'maya' | 'girl_custom';
 
-export type RelationshipMode = 'couple' | 'crush' | 'bestie' | 'bros';
+export type RelationshipMode = 'girlfriend' | 'boyfriend' | 'bestie';
+export type BestieGender = 'female' | 'male';
 
 export type AnimState =
   | 'idle'
