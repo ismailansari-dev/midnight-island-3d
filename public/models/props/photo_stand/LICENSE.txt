@@ -1,0 +1,11 @@
+Model Information:
+* title:	pub
+* source:	https://sketchfab.com/3d-models/pub-ae38179aadb848b094d35588a9f857a2
+* author:	tmarchand (https://sketchfab.com/tmarchand)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "pub" (https://sketchfab.com/3d-models/pub-ae38179aadb848b094d35588a9f857a2) by tmarchand (https://sketchfab.com/tmarchand) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

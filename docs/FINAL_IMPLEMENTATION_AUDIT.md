@@ -1,0 +1,14 @@
+# Final Implementation Audit (Pre-Polish)
+
+| Item | Reference Evidence | Current Implementation | Required Behavior | Severity | Correction |
+|---|---|---|---|---|---|
+| **Star Vertical Light Beams** | `03:22`, `03:42`, `03:50`, `04:02` | Small floating octahedron only | Tall luminous vertical light pillar visible across island + `"Found one!"` badge | High | Add additive glowing cylinder beam + toast badge in `InteractiveZones.tsx` & `Modals.tsx` |
+| **Zone Name Fade-In Banners** | `00:30`–`01:48` | No automatic zone title banner | Fade in serif zone title (`The Sunrise Pier`, `The Farewell Fire`, etc.) on proximity | High | Add zone detector & serif banner overlay in `SceneRoot.tsx` & `Hud.tsx` |
+| **Sunrise Pier Octagonal Deck & Sit Bench** | `06:30`–`06:36` | Rectangular pier end; bench non-interactive | Widened octagonal deck + `Sit by the sea` / `Stand up` camera framing Clock Tower + letter crate | High | Update `LandmarksAndProps.tsx`, `layout.ts`, `SceneRoot.tsx`, `Hud.tsx` |
+| **Lantern `"Our promise for 2027"` Modal** | `06:18` | Immediately spawns lanterns on click | White rounded modal w/ `"We will..."`, 4 quick promise chips, `"Let it fly"` button | High | Add `PromiseModal` in `Modals.tsx` & mode/state in store |
+| **Sky Desk Modal Redesign** | `03:00`–`03:12` | Dark card overlay w/ instant line | Clean white-framed navy canvas w/ `"Write our names"`, `"Light up the sky"`, animated comet reveal | Medium | Upgrade `SkyWritePad.tsx` + animated draw progress in `InteractiveZones.tsx` |
+| **Plaza `Dance in the light` Merge** | `02:00`–`02:24` | Triggered chat + hearts only | Dedicated `'plaza_dance'` camera mode where blue & pink pillars merge w/ sparkles + `"Stop dancing"` | High | Add `'plaza_dance'` mode in `ClockTower.tsx`, `SceneRoot.tsx`, `Hud.tsx` |
+| **Dance Floor Active Mode** | `04:56`–`05:00` | Triggered chat + hearts only | Dedicated `'floor_dance'` orbit camera around dancing couple + `"Stop dancing"` pill | Medium | Add `'floor_dance'` mode in `SceneRoot.tsx` & `Hud.tsx` |
+| **Title Screen & Skippable Intro Sweep** | `00:00`–`00:09` | Static clock tower angle + `"Enter the Island"` | Aerial title w/ `"Play"` + `"I have a room code"` → 8s skippable intro sweep (Clock → Balloon → Fire → Arch) | High | Add `'intro'` mode to store, `SceneRoot.tsx`, `Hud.tsx` |
+| **Warm Lighting & Palette Polish** | Full video brightness | Slightly cool/dark grass & cobble | Brighter warm storybook grass, creamy cobblestone, crisp sandy beach & soft indigo haze | Medium | Tune hemisphere/directional/ambient intensities & terrain vertex colors |
+| **Browser Verification** | Prompt §6, §8 | Blocked earlier due to Chrome DevTools | Test & capture real rendered screenshots strictly in **Brave Browser** | Critical | Run isolated temporary Brave CDP session (`--user-data-dir=<temp>`) & inspect screenshots |

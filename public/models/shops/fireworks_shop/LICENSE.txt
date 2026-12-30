@@ -1,0 +1,11 @@
+Model Information:
+* title:	Chinese Fireworks Shop
+* source:	https://sketchfab.com/3d-models/chinese-fireworks-shop-8acedb4adb1841979de9031e369c9072
+* author:	Salome_Vandereyt (https://sketchfab.com/Salome_Vandereyt)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Chinese Fireworks Shop" (https://sketchfab.com/3d-models/chinese-fireworks-shop-8acedb4adb1841979de9031e369c9072) by Salome_Vandereyt (https://sketchfab.com/Salome_Vandereyt) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
