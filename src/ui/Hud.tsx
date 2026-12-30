@@ -392,22 +392,24 @@ export function Hud() {
             />
           )}
 
-          <div className="seg-row" style={{ gap: 8 }}>
+          <div className="seg-row" style={{ gap: 6 }}>
             <button
               className={`seg-btn ${avatar === 'alex' ? 'active' : ''}`}
-              onClick={() => {
-                setProfile({ avatar: 'alex' });
-              }}
+              onClick={() => setProfile({ avatar: 'alex' })}
             >
               Male
             </button>
             <button
               className={`seg-btn ${avatar === 'maya' ? 'active' : ''}`}
-              onClick={() => {
-                setProfile({ avatar: 'maya' });
-              }}
+              onClick={() => setProfile({ avatar: 'maya' })}
             >
-              Female
+              Female 1
+            </button>
+            <button
+              className={`seg-btn ${avatar === 'girl_custom' ? 'active' : ''}`}
+              onClick={() => setProfile({ avatar: 'girl_custom' })}
+            >
+              Female 2
             </button>
           </div>
         </div>

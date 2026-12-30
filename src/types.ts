@@ -1,4 +1,4 @@
-export type AvatarId = 'alex' | 'maya';
+export type AvatarId = 'alex' | 'maya' | 'girl_custom';
 
 export type RelationshipMode = 'couple' | 'crush' | 'bestie' | 'bros';
 

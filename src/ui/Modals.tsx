@@ -378,7 +378,16 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
               mpClient.sendProfile(playerName, 'maya');
             }}
           >
-            Pink Beanie (Maya)
+            Female 1 (Maya)
+          </button>
+          <button
+            className={`seg-btn ${avatar === 'girl_custom' ? 'active' : ''}`}
+            onClick={() => {
+              setProfile({ avatar: 'girl_custom' });
+              mpClient.sendProfile(playerName, 'girl_custom');
+            }}
+          >
+            Female 2 (Custom)
           </button>
         </div>
 

@@ -27,8 +27,14 @@ export function ChibiAvatar({
   speaking?: boolean;
   hideTag?: boolean;
 }) {
-  const isMaya = avatar === 'maya';
-  const gltf = useGLTF(isMaya ? '/models/maya.glb' : '/models/alex.glb');
+  const isMaya = avatar === 'maya' || avatar === 'girl_custom';
+  const modelUrl =
+    avatar === 'girl_custom'
+      ? '/models/girl_custom.glb'
+      : avatar === 'maya'
+      ? '/models/maya.glb'
+      : '/models/alex.glb';
+  const gltf = useGLTF(modelUrl);
   const rootRef = useRef<THREE.Group>(null);
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
   const actionsRef = useRef<Record<string, THREE.AnimationAction>>({});
@@ -199,3 +205,4 @@ export function ChibiAvatar({
 
 useGLTF.preload('/models/alex.glb');
 useGLTF.preload('/models/maya.glb');
+useGLTF.preload('/models/girl_custom.glb');
